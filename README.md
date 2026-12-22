@@ -18,6 +18,7 @@ Related PCB reference: [PTHyperdrive/MF800-H907Pro](https://github.com/PTHyperdr
 - **RF Transceiver:** Qualcomm `WTR4905`
 - **PA:** `SMMI S5643-11`
 - **microSD slot:** Unpopulated on this unit (pads present on PCB)
+- **Custom cooling mod (on this unit):** Thick metal heatsink plate added over the CPU/SoC shield area, with the plastic housing trimmed to clear it.
 - **Stock Android:** `msm8916_32_512-userdebug 4.4.4 KTU84P eng.hejiapeng.20241017 test-keys`
 - **Stock Build Props:** `ro.build.cust_proj=YL_MF601_LCD`, `ro.build.sw.custom.version=MF601STC_LCD_V03_ZX_DD_TN_N_241017`, `gsm.version.baseband=MF601S-EU 20230102`
 
@@ -118,3 +119,4 @@ Do **not** overwrite stock `sbl1`, `rpm`, `tz`, `hyp`, or `cdt` partitions on `M
 - **Аппаратный EDL (`05c6:9008`)**: замкнуть **синий** пятак (средний верхний неподписанный квадрат, `0 V`, `GPIO_37` / `FORCE_USB_BOOT`) на **красный** (`FB`, `~1.8 V`) до подключения USB, подержать 2–3 сек и отпустить.
 - Верхние 5 круглых пятаков `VCC RES CLK DATA GND` — это **SIM/eSIM**, не eMMC.
 - **Не перезаписывайте** родные `sbl1`/`rpm`/`tz`/`hyp`/`cdt` из сторонних `flash.zip` — гарантированный кирпич до инициализации USB.
+- **Кастомный мод охлаждения:** толстая металлическая пластина на зону CPU/SoC, пластиковый корпус подпилен под неё.
