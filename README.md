@@ -18,9 +18,20 @@ Related PCB reference: [PTHyperdrive/MF800-H907Pro](https://github.com/PTHyperdr
 - **RF Transceiver:** Qualcomm `WTR4905`
 - **PA:** `SMMI S5643-11`
 - **microSD slot:** Unpopulated on this unit (pads present on PCB)
+- **Battery:** `815060AR` (`3.8 V`, `3000 mAh / 11.4 Wh`, max charge `4.35 V`, `GB 31241-2014`)
+- **Bands (cover label):** LTE `B1 / B3 / B7 / B8 / B20 / B38 / B40 / B41`, 3G `B1 / B8`
+- **Stock Web UI:** `com.wowi.nanowebyl` (`/system/priv-app/cpeweb.apk`, version **`WEB_V1.0.340#`**) — full screenshots & guide in [**WEB_UI.md**](WEB_UI.md). Listens on **TCP port `8000`** (not `80`), default IP `192.168.8.1:8000`, default login password **`admin`** (`persist.web.login.password`), SIM switch password **`zx`** (`persist.ufi.ft.simswitchpword`), default Wi-Fi password **`1234567890`** (`persist.cpe.wifi.pword`).
+  - Languages: English, Русский, Español, Português, 中文.
+  - Features: Overview, Wi-Fi AP (`WPA2_PSK`, QR code), Router/DHCP (`192.168.8.2–254`, 3h lease), APN, Channel Select, Upgrade (Web APK + System w/ MD5), System Password, **Modify TTL + Band Select (`B1/B3/B7/B8/B20/B38/B40/B41`)**, Other (`WRITE IMEI`, `4G / 3/4G / 3G` mode, reboot / factory reset).
 - **Custom cooling mod (on this unit):** Thick metal heatsink plate added over the CPU/SoC shield area, with the plastic housing trimmed to clear it.
 - **Stock Android:** `msm8916_32_512-userdebug 4.4.4 KTU84P eng.hejiapeng.20241017 test-keys`
 - **Stock Build Props:** `ro.build.cust_proj=YL_MF601_LCD`, `ro.build.sw.custom.version=MF601STC_LCD_V03_ZX_DD_TN_N_241017`, `gsm.version.baseband=MF601S-EU 20230102`
+
+> Quick access to stock Web UI over USB via ADB:
+> ```bash
+> adb forward tcp:18080 tcp:8000
+> # Open http://127.0.0.1:18080/
+> ```
 
 > All IMEI, MAC, SN, SSID suffix, barcode, and QR code values in the photos have been redacted.
 
@@ -28,7 +39,11 @@ Related PCB reference: [PTHyperdrive/MF800-H907Pro](https://github.com/PTHyperdr
 
 ## Photos
 
-### Exterior Sticker & Antenna
+### Exterior, LCD Dashboard, Battery & Antenna
+| Front (LCD ON, redacted) | Battery `815060AR` & Band Label (redacted) |
+|---|---|
+| ![exterior_front_lcd_on](images/exterior_front_lcd_on.jpg?raw=true) | ![battery_and_band_label](images/battery_and_band_label.jpg?raw=true) |
+
 | Cover Sticker (redacted) | Antenna `MF601_D_DX_PRX_V1.0` |
 |---|---|
 | ![cover_sticker](images/cover_sticker.jpg?raw=true) | ![antenna_prx](images/antenna_prx.jpg?raw=true) |
@@ -107,9 +122,29 @@ Do **not** overwrite stock `sbl1`, `rpm`, `tz`, `hyp`, or `cdt` partitions on `M
 ---
 
 ## Stock DTB Pinout Notes (for Linux / OpenWrt ports)
-- LCD (`132x132` SPI): `blsp_spi3` (`spi@78b7000`, `GPIO8..11`), `RESET=GPIO25`, `DC=GPIO23`, `WLED`
-- SIM / eSIM: `SIM_EN=24`, `SIM_SEL=49`, `ESIM_SEL=50`, `ESIM2_SEL=51`
-- Buttons: `key_wps=107`, `key_freset=34`
+Extracted from `boot.img` (`fdt_2.dts`, `MSM 8916 512MB MTP`) and confirmed via root `adb` (`/sys/kernel/debug/gpio`, `dmesg`, `/proc/cmdline`):
+- **Root ADB trick on stock `userdebug`:** `adb shell` → `setprop service.adb.root 1 && busybox killall adbd` → reconnect `adb shell` (`uid=0(root)`).
+- **Stock kernel cmdline panel arg:** `mdss_mdp.panel=1:spi:0:qcom,mdss_spi_st7735s_128128_cmd`
+- **LCD (`132x132` RGB565 SPI, `st7735s 128128 command mode spi panel`):**
+  - Bus: `blsp_spi3` (`spi@78b7000`, `SPI_MODE_0`, `CPHA=0`, `CPOL=0`, `CS_HIGH=0`, `16 MHz`), `MOSI=GPIO8`, `MISO=GPIO9`, `CS0=GPIO10`, `SCLK=GPIO11`
+  - `RESET=GPIO25` (`1: 1 ms, 0: 10 ms, 1: 120 ms`), `DC=GPIO23`
+  - Supplies: `vdd = 8916_l17 (2.85 V)`, `vddio = 8916_l6 (1.8 V)`
+  - Backlight: `PM8916 WLED` (`bl_ctrl_wled`)
+  - Resolution in stock DTB: `132x132` (`0x84x0x84`), init sequence starts with `0xFE 0xEF` (GalaxyCore-style unlock)
+- **SIM / eSIM (`gpio-leds`, active-high, live stock state in `/sys/kernel/debug/gpio`, TLMM base `902`):**
+  - `SIM_EN=GPIO24` (`gpio-926`, live stock state: **`out hi`**)
+  - `SIM_SEL=GPIO49` (`gpio-951`, live stock state: **`out lo`**)
+  - `ESIM_SEL=GPIO50` (`gpio-952`, live stock state: **`out lo`**)
+  - `ESIM2_SEL=GPIO51` (`gpio-953`, live stock state: **`out lo`**)
+  - *(Note: generic ImmortalWrt `mf601` DTS defaults `sim-en=off, sim-sel=on`, which is inverted relative to this unit's live stock state.)*
+- **Buttons (`gpio-keys`, active-low):**
+  - `key_wps=GPIO107` (`gpio-1009`), `key_freset=GPIO34` (`gpio-936`)
+- **eMMC & Battery BMS (stock):**
+  - eMMC: SK Hynix `H4G2a` (`manfid=0x90`, `oemid=0x14a`, `7,634,944` sectors × 512 B)
+  - BMS profile: `qrd_skub_4v2_1400mAh`, `VOLTAGE_MAX_DESIGN=4200000`, constant `TEMP=250` (25.0 °C, no thermistor)
+
+### Stock eMMC Partition Summary (`7,634,944` sectors × 512 B)
+`modem` (p1, 64 MB), `sbl1`/`sbl1bak` (p2/p3, 512 KB), `aboot`/`abootbak` (p4/p5, 1 MB), `rpm`/`rpmbak` (p6/p7, 512 KB), `tz`/`tzbak` (p8/p9, 512 KB), `hyp`/`hypbak` (p10/p11, 512 KB), `pad` (p12, 1 MB), `modemst1`/`modemst2` (p13/p14, 1.5 MB), `misc` (p15, 1 MB), `fsc` (p16, 1 KB), `ssd` (p17, 8 KB), `splash` (p18, 10 MB), `DDR` (p19, 32 KB), `fsg` (p20, 1.5 MB), `sec` (p21, 16 KB), `boot` (p22, 16 MB), `system` (p23, 800 MB), `persist` (p24, 32 MB), `cache` (p25, 128 MB), `recovery` (p26, 16 MB), `userdata` (p27, ~2.48 GB).
 
 ---
 
