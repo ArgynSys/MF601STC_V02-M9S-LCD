@@ -152,7 +152,7 @@ Extracted from `boot.img` (`fdt_2.dts`, `MSM 8916 512MB MTP`) and confirmed via 
 
 Closer macro inspection of the board edges (`MF601STC_V02` / `MC3326 241030-EU-P` / `ZBX 02-05 E465280`):
 
-- **`PRX` (Primary LTE Receive/Transmit, top edge near `MC3326`):** 3 spring-finger RF contacts connecting to the main housing antenna (`50 Ω`, signal + GND). Do **not** wire DC/LEDs to `PRX`, and do **not** run a second antenna in parallel on `PRX` without disconnecting the internal antenna first.
+- **`PRX` (Primary LTE Receive/Transmit, top edge near `MC3326`):** 3 spring-finger RF contacts connecting to the main housing antenna (`50 Ω`, signal + GND), **plus** a circular gold RF/coax pad right beside them (normally covered by the thermal pad/shielding — see [prx_coax_pad.jpg](images/prx_coax_pad.jpg)). Together with the matching `DRX` coax pad, both `PRX` and `DRX` have dedicated external `50 Ω` RF feed pads for a **full MIMO 2×2** mod. Do **not** wire DC/LEDs to `PRX`, and do **not** run a second antenna in parallel on `PRX` without disconnecting the internal antenna first.
 - **`DRX` (Diversity LTE Receive, bottom edge near USB-C):** 2 **unpopulated** spring-finger RF pads (`not connected` to the housing). Best candidate for adding a **second external 4G LTE (`700–2700 MHz`, `50 Ω`) antenna** for MIMO/diversity reception without disturbing `PRX`. Right beside `DRX` is a circular gold RF probe/coax test pad.
   - *Frequency note:* a `2.4 / 5 GHz` Wi-Fi antenna is poorly matched for LTE bands `B1/B3/B8/B20` (`800–2100 MHz`) — use it only on the `WCN3620` Wi-Fi PCB meander antenna (bottom corner beside the `BAT` connector), or as a `B7` (`2600 MHz`)-only experiment on `DRX`.
 - **Unpopulated footprints & test pads:**
