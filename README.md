@@ -148,6 +148,26 @@ Extracted from `boot.img` (`fdt_2.dts`, `MSM 8916 512MB MTP`) and confirmed via 
 
 ---
 
+## RF / Antenna (`PRX` vs `DRX`) & Macro PCB Notes
+
+Closer macro inspection of the board edges (`MF601STC_V02` / `MC3326 241030-EU-P` / `ZBX 02-05 E465280`):
+
+- **`PRX` (Primary LTE Receive/Transmit, top edge near `MC3326`):** 3 spring-finger RF contacts connecting to the main housing antenna (`50 Ω`, signal + GND). Do **not** wire DC/LEDs to `PRX`, and do **not** run a second antenna in parallel on `PRX` without disconnecting the internal antenna first.
+- **`DRX` (Diversity LTE Receive, bottom edge near USB-C):** 2 **unpopulated** spring-finger RF pads (`not connected` to the housing). Best candidate for adding a **second external 4G LTE (`700–2700 MHz`, `50 Ω`) antenna** for MIMO/diversity reception without disturbing `PRX`. Right beside `DRX` is a circular gold RF probe/coax test pad.
+  - *Frequency note:* a `2.4 / 5 GHz` Wi-Fi antenna is poorly matched for LTE bands `B1/B3/B8/B20` (`800–2100 MHz`) — use it only on the `WCN3620` Wi-Fi PCB meander antenna (bottom corner beside the `BAT` connector), or as a `B7` (`2600 MHz`)-only experiment on `DRX`.
+- **Unpopulated footprints & test pads:**
+  - `ESIM2` & `ESIM3`: two unpopulated DFN8/eSIM footprints near the physical Nano-SIM slot (`SIM_EN=GPIO24`).
+  - MicroSD / secondary slot outline directly above the Nano-SIM holder (unpopulated).
+  - 5-pin round edge header labeled `VCC RES CLK DATA GND` (SIM/eSIM debug lines, **not** eMMC).
+  - Side edge near the tactile button: labeled `RES TX RX` test pads (UART/reset).
+  - Near USB-C: labeled `VBUS`, `DM`, `DP` test pads and 3-pin `BAT` (`+` / `-`) connector.
+
+| `PRX` (3 spring contacts) | `DRX` + `VBUS`/`DM`/`DP` + `BAT` + Wi-Fi meander | `RES` / `TX` / `RX` edge | SIM + unpopulated MicroSD |
+| :---: | :---: | :---: | :---: |
+| ![PRX 3-pin closeup](images/prx_3pin_closeup.jpg) | ![DRX and USB/BAT](images/drx_pads_usb_bat.jpg) | ![RES TX RX edge](images/uart_res_tx_rx_edge.jpg) | ![SIM and MicroSD](images/sim_microsd_closeup.jpg) |
+
+---
+
 ## Кратко (RU)
 Полный разбор платы **`MF601STC_V02`** (M9S / M9S-LCD, `MSM8916` + `H9TQ32A4GTMC` + `PM8916` + `WCN3620` + `WTR4905` + `S5643-11`):
 - Все IMEI, MAC, SN, хвост SSID, штрих- и QR-коды на фото замазаны.
