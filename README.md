@@ -162,9 +162,9 @@ Closer macro inspection of the board edges (`MF601STC_V02` / `MC3326 241030-EU-P
   - Side edge near the tactile button: labeled `RES TX RX` test pads (UART/reset).
   - Near USB-C: labeled `VBUS`, `DM`, `DP` test pads and 3-pin `BAT` (`+` / `-`) connector.
 
-| `PRX` (3 spring contacts) | `DRX` + `VBUS`/`DM`/`DP` + `BAT` + Wi-Fi meander | `RES` / `TX` / `RX` edge | SIM + unpopulated MicroSD |
+| `PRX` (coax RF pad + 3 springs) | `DRX` + `VBUS`/`DM`/`DP` + `BAT` + Wi-Fi meander | `RES` / `TX` / `RX` edge | SIM + unpopulated MicroSD |
 | :---: | :---: | :---: | :---: |
-| ![PRX 3-pin closeup](images/prx_3pin_closeup.jpg) | ![DRX and USB/BAT](images/drx_pads_usb_bat.jpg) | ![RES TX RX edge](images/uart_res_tx_rx_edge.jpg) | ![SIM and MicroSD](images/sim_microsd_closeup.jpg) |
+| ![PRX coax RF pad](images/prx_coax_pad.jpg) | ![DRX and USB/BAT](images/drx_pads_usb_bat.jpg) | ![RES TX RX edge](images/uart_res_tx_rx_edge.jpg) | ![SIM and MicroSD](images/sim_microsd_closeup.jpg) |
 
 ---
 
